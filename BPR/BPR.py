@@ -132,6 +132,11 @@ model.to(device)
 model.load_state_dict(torch.load(root_path + '/Model/BPR.pt', map_location=torch.device('cpu'), weights_only=True))
 model.eval()
 
+def toInteger(str, default):
+    try:
+        return int(str)
+    except ValueError:
+        return default
 
 #def recommend_restaurants(user_id, model, train_mat, item_num, top_k=10):
 def recommend_restaurants(user_id, top_k=10):
@@ -146,8 +151,10 @@ def recommend_restaurants(user_id, top_k=10):
     Returns:
     - top_k_items (list of int): 추천된 상위 음식점 ID 리스트.
     """
+
     # 모든 아이템(음식점)을 대상으로 평가
     item_ids = torch.tensor(range(item_num)).to(device)
+    top_k = toInteger(top_k, 10)
 
     # 사용자 임베딩과 아이템 임베딩을 계산
     user_embedding = model.user_factors(torch.tensor([user_id]).to(device))
@@ -163,9 +170,11 @@ def recommend_restaurants(user_id, top_k=10):
     for visited_item in already_visited:
         scores[visited_item[1]] = -np.inf  # 이미 방문한 음식점의 점수를 -무한대로 설정
 
+    if top_k < 0:
+        return np.argsort(scores)[::-1]
+
     # 상위 top_k 음식점을 추출
     top_k_items = np.argsort(scores)[-top_k:][::-1]  # 점수가 높은 순서대로 정렬
-
     return top_k_items
 
 

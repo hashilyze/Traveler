@@ -1,3 +1,4 @@
+import flask
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from BPR.BPR import recommend_restaurants
@@ -18,7 +19,7 @@ def index():
 @app.get('/recommend/<int:id>')
 def recommend(id):
     try:
-        restaurants = recommend_restaurants(id)
+        restaurants = recommend_restaurants(id, flask.request.args.get('k', 10))
         result = {}
 
         ### User ###
